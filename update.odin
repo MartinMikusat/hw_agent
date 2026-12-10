@@ -60,12 +60,13 @@ update_worker :: proc(data: rawptr) {
 		case .Ready:
 			for !serve.close_if_idle(worker.daemon) { time.sleep(UPDATE_IDLE_POLL) }
 			message := native_update.apply(update_config(), &prepared, worker.executable)
-			native_update.discard(&prepared)
 			if message == "" {
 				fmt.eprintfln("hw_agent: updated %s → %s; restarting", APP_VERSION, prepared.manifest.version)
+				native_update.discard(&prepared)
 				devlog.succeeded(devlog.global(), {feature = "updater", operation = "apply"})
 				exit(0)
 			}
+			native_update.discard(&prepared)
 			serve.reopen(worker.daemon)
 			fmt.eprintfln("hw_agent: update failed: %s", message)
 			// message comes from native_update's fixed set of literals
@@ -93,12 +94,14 @@ update_attempt :: proc() -> native_update.Prepared {
 		prepared = native_update.prepare(update_config(), UPDATE_VERSION)
 	}
 	kept := native_update.Prepared{status = prepared.status}
-	kept.root = strings.clone(prepared.root, heap)
+	if prepared.root != "" {
+		kept.root = strings.clone(prepared.root, heap)
+	}
 	if prepared.status == .Ready {
 		kept.app_path = strings.clone(prepared.app_path, heap)
 		kept.manifest.version = strings.clone(prepared.manifest.version, heap)
 	} else {
-		kept.error = strings.clone(prepared.error, heap)
+		kept.error = prepared.error
 	}
 	return kept
 }
