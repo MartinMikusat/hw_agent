@@ -463,6 +463,7 @@ remove_temp_file :: proc(path: string) {
 }
 
 openai_watch :: proc(data: rawptr) {
+	context = devlog.callback_context()
 	impl := cast(^OpenAI_Stream)data
 	for !sync.atomic_load(&impl.watch_stop) {
 		if is_cancelled(impl.cancel) {

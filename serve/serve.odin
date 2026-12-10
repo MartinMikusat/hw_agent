@@ -220,6 +220,7 @@ Conn_Args :: struct {
 
 @(private)
 conn_main :: proc(data: rawptr) {
+	context = devlog.callback_context()
 	args := cast(^Conn_Args)data
 	d, c := args.d, args.c
 	free(args, d.allocator)
@@ -272,6 +273,7 @@ conn_main :: proc(data: rawptr) {
 
 @(private)
 conn_writer :: proc(data: rawptr) {
+	context = devlog.callback_context()
 	c := cast(^Conn)data
 	batch := make([dynamic][]u8, 0, 64, c.allocator)
 	defer delete(batch)
@@ -510,6 +512,7 @@ start_session :: proc(d: ^Daemon, id, path, new_model, new_cwd: string) -> (^Liv
 
 @(private)
 session_main :: proc(data: rawptr) {
+	context = devlog.callback_context()
 	ls := cast(^Live_Session)data
 	rpc.run_loop(&ls.srv, session_emit, ls)
 }

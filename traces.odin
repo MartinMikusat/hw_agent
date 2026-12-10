@@ -50,6 +50,7 @@ start_trace_pruning :: proc(root: string, daily: bool) {
 	owned := new(string)
 	owned^ = root
 	thread.create_and_start_with_data(owned, proc(data: rawptr) {
+		context = devlog.callback_context()
 		root := (cast(^string)data)^
 		for {
 			time.sleep(TRACE_PRUNE_INTERVAL)

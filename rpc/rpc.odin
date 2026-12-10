@@ -50,6 +50,7 @@ import "core:sync"
 import "core:sync/chan"
 import "core:thread"
 import "core:time"
+import devlog "devlog:."
 import "../agent"
 import "../ai"
 import "../permissions"
@@ -215,6 +216,7 @@ emit_json :: proc(event: agent.Event, userdata: rawptr) {
 }
 
 reader_main :: proc(data: rawptr) {
+	context = devlog.callback_context()
 	srv := cast(^Server)data
 	// thread-local scratch: parsed commands die after dispatch; queued text is
 	// cloned into srv.allocator inside handle_command.

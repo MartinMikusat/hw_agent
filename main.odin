@@ -82,7 +82,7 @@ main :: proc() {
 	// The daemon and one-shot commands keep separate journals: each owns its run marker.
 	config := devlog.DEFAULT_CONFIG
 	config.profile = devlog.profile_from_env()
-	if devlog.global_start(devlog.default_directory("hw_agent", mode == "-serve" ? "daemon" : "cli"), config) {
+	if devlog.global_start(devlog.default_directory("hw_agent", mode == "-serve" ? "daemon" : "cli", context.temp_allocator), config) {
 		context.assertion_failure_proc = devlog.fatal_hook()
 	}
 	defer devlog.global_destroy()

@@ -52,7 +52,7 @@ update_start :: proc(d: ^serve.Daemon) {
 
 @(private = "file")
 update_worker :: proc(data: rawptr) {
-	context = runtime.default_context()
+	context = devlog.callback_context()
 	worker := cast(^Update_Worker)data
 	for {
 		prepared := update_attempt()
